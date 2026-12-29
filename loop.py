@@ -173,7 +173,7 @@ if __name__ == '__main__':
     state = target.parent / '.loop'
     journal = state / 'history.jsonl'
     try:
-        if target.name.endswith(".bak") or target.name == ".git" or target.is_symlink() or state.is_symlink() or target.name in ('.loop', '.loop.lock'):
+        if (target.parent / ".loop.lock").is_symlink() or target.name.endswith(".bak") or target.name == ".git" or target.is_symlink() or state.is_symlink() or target.name in ('.loop', '.loop.lock'):
             raise ValueError('Unsafe path')
         with (target.parent / '.loop.lock').open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)

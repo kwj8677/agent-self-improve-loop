@@ -13,6 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - run: python3 -m compileall -q loop.py test_loop.py examples
+      - run: python3 -m py_compile loop.py test_loop.py
+      - run: python3 -m unittest test_loop.CLI.test_video
       - run: python3 -m unittest -v
       - run: sh demo.sh
       - run: python3 examples/freezedetect/grade.py || test "$?" = 1
