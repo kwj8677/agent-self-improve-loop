@@ -35,9 +35,14 @@ flowchart LR
 |[CI](.github/workflows/ci.yml)|Python 3.9 / 3.12|
 |[SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)|Threats and releases|
 
-## 30 seconds · Linux · Python 3.9+
+## Quickstart
+
+Use Linux and Python 3.9 or later. CI checks Python 3.9 and 3.12. Clone the repository or extract a release archive and run `loop.py` directly. It uses only the standard library and needs no package installation.
 
 ```sh
+git clone https://github.com/kwj8677/agent-self-improve-loop.git
+cd agent-self-improve-loop
+python3 loop.py --version
 sh demo.sh
 ```
 
@@ -51,10 +56,16 @@ Be concise.
 Run tests.
 ```
 
+### Offline case
+
+This offline case uses synthetic instructions and a deterministic rule check. The seed fails for a missing rule. The mutator adds that rule and removes a duplicate. Both proposals pass with the same score and byte count, so the earlier proposal wins. Promotion rechecks it and writes a backup before replacing the disposable copy. The example measures rule compliance and size.
+
 ## CLI
 
 ```sh
-f=examples/agents-md/AGENTS.md
+work=$(mktemp -d)
+cp examples/agents-md/*.* "$work/"
+f="$work/AGENTS.md"
 python3 loop.py init "$f" --grader 'python3 grade.py' --mutator 'python3 propose.py' --limit 11264 --timeout 10
 python3 loop.py eval "$f" || test "$?" = 1
 python3 loop.py mutate "$f" --rounds 1
@@ -110,17 +121,17 @@ print(request["text"].strip() + "\nRun tests.")
 |Condition and outcome|After review|
 |---|---|
 |Source drift blocks install|`diff .loop/v0 "$f"`|
-|Digest mismatch blocks install|`mv .loop .loop.review`|
+|Digest mismatch blocks install|`mv .loop "$review/state"`|
 |Failed recheck or score drift blocks install|`python3 loop.py status "$f"`|
-|Existing backup blocks overwrite|`mv -i "$f.bak" "$f.saved"`|
+|Existing backup blocks overwrite|`mv -i "$f.bak" "$review/original.bak"`|
 |Malformed grade fails evaluation|`python3 loop.py eval "$f"`|
 |Rollback after promotion|`cp "$f.bak" "$f"`|
 
-Run recovery commands inside the target directory with f=AGENTS.md. Preserve evidence and initialize again after moving state.
+Run recovery commands inside the target directory with f=AGENTS.md. Before moving evidence, set `review` to a new private directory outside the project. Initialize again after moving state.
 
 ## Security / 보안
 
-Trust plugins and state. Copies isolate relative writes only. Environment, network and absolute paths remain accessible. Masking misses unknown secrets. Never supply credentials. Single-leader search can stall. [Security](SECURITY.md)
+Run only commands you have reviewed, in a disposable project. The temporary copy isolates relative writes. Plugins run with your OS permissions and retain access to the environment, network, and absolute paths. Keep secrets out of the project and commands. Trust local state and keep external editors idle during promotion. Single-leader search can stall. [Security](SECURITY.md)
 
 ## Video
 

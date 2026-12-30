@@ -35,9 +35,14 @@ flowchart LR
 |[CI](.github/workflows/ci.yml)|Python 3.9 / 3.12|
 |[SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)|위협 모델과 변경 이력|
 
-## 30초 데모 · Linux · Python 3.9+
+## 빠른 시작
+
+Linux와 Python 3.9 이상이 필요해. CI에서는 Python 3.9와 3.12를 검사해. 저장소를 복제하거나 릴리스 압축을 풀고 `loop.py`를 실행하면 돼. 표준 라이브러리만 쓰므로 패키지 설치는 필요 없어.
 
 ```sh
+git clone https://github.com/kwj8677/agent-self-improve-loop.git
+cd agent-self-improve-loop
+python3 loop.py --version
 sh demo.sh
 ```
 
@@ -51,10 +56,16 @@ Be concise.
 Run tests.
 ```
 
+### 오프라인 사례
+
+합성 지침과 정해진 규칙을 쓰는 오프라인 예제야. 초기본에 규칙 하나가 빠져 평가에 실패해. 변이 명령이 누락된 규칙을 추가하고 중복을 제거해. 두 후보의 점수와 크기가 같아서 먼저 나온 후보를 선택해. 다시 채점한 뒤 복사본을 백업하고 교체해. 이 예제에서 측정하는 값은 규칙 충족 여부와 바이트 수야.
+
 ## CLI
 
 ```sh
-f=examples/agents-md/AGENTS.md
+work=$(mktemp -d)
+cp examples/agents-md/*.* "$work/"
+f="$work/AGENTS.md"
 python3 loop.py init "$f" --grader 'python3 grade.py' --mutator 'python3 propose.py' --limit 11264 --timeout 10
 python3 loop.py eval "$f" || test "$?" = 1
 python3 loop.py mutate "$f" --rounds 1
@@ -110,11 +121,13 @@ print(request["text"].strip() + "\nRun tests.")
 |조건과 결과|검토 후 실행|
 |---|---|
 |원본 변경으로 차단|`diff .loop/v0 "$f"`|
-|후보 해시 불일치로 차단|`mv .loop .loop.review`|
+|후보 해시 불일치로 차단|`mv .loop "$review/state"`|
 |재채점 실패나 점수 변경으로 차단|`python3 loop.py status "$f"`|
-|백업 존재로 덮어쓰기 차단|`mv -i "$f.bak" "$f.saved"`|
+|백업 존재로 덮어쓰기 차단|`mv -i "$f.bak" "$review/original.bak"`|
 |출력 오류로 평가 실패|`python3 loop.py eval "$f"`|
 |승격 후 복구|`cp "$f.bak" "$f"`|
+
+증거를 옮기기 전에 프로젝트 바깥에 새 비공개 폴더를 만들고 `review`로 지정해.
 
 대상 폴더에서 f=AGENTS.md로 지정한다. 상태를 옮겼으면 증거를 보존하고 다시 초기화한다.
 

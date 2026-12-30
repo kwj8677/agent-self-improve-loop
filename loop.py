@@ -156,6 +156,7 @@ def positive(value):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--version', action='version', version='%(prog)s 1.0.0')
     commands = parser.add_subparsers(dest='action', required=True)
     for name in ('init', 'eval', 'mutate', 'status', 'promote'):
         command = commands.add_parser(name)

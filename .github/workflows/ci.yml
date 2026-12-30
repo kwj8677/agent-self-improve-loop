@@ -17,5 +17,6 @@ jobs:
       - run: python3 -m py_compile loop.py test_loop.py
       - run: python3 -m unittest test_loop.CLI.test_video
       - run: python3 -m unittest -v
+      - run: test "$(python3 loop.py --version)" = "loop.py 1.0.0"
       - run: sh demo.sh
       - run: python3 examples/freezedetect/grade.py || test "$?" = 1
