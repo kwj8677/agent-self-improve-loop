@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""CLI entry point for the full-harness, all-gates workflow."""
+import os
+import shutil
+import sys
+from pathlib import Path
+
+
+def main():
+    env = os.environ.copy()
+    env["LOOP_STRICT_ONLY"] = "1"
+
+    if sys.argv[1:] == ["--version"]:
+        print("self-improve-loop 1.0.0")
+        return
+
+    if not shutil.which("codex"):
+        bundle_cli = Path("Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex")
+        app_dirs = [Path("/Applications"), Path.home() / "Applications"]
+        candidates = [Path.home() / ".local/bin/codex"]
+        for directory in app_dirs:
+            candidates.extend((directory / "ChatGPT.app" / bundle_cli,
+                               directory / "Codex.app/Contents/Resources/codex"))
+        for cli in candidates:
+            if cli.is_file() and os.access(cli, os.X_OK):
+                env["PATH"] = str(cli.parent) + os.pathsep + env.get("PATH", os.defpath)
+                break
+
+    args = sys.argv[1:]
+    if not args or args == ["--help"] or args == ["-h"]:
+        print("usage: self-improve-loop {global,run,promote,last,show,route,result} ...")
+        print("route --event EVENT          select tools and show commands")
+        print("result ROUTE_ID TOOL STATE   record a check outcome")
+        print("global HARNESS --suite FILE   test the full harness and save a global candidate")
+        print("promote --sha256 HASH        approve a global candidate")
+        print("run ROOT --suite FILE        test a project harness in isolation")
+        print("promote RUN                  recheck and apply a project winner")
+        print("last / show                  inspect blackbox incidents")
+        return
+    global_run = args[0] == "global"
+    approval = args[0] == "promote" and any(
+        arg == "--sha256" or arg.startswith("--sha256=") for arg in args[1:])
+    engine = Path(__file__).resolve().with_name("global_loop.py" if global_run or approval else "loop.py")
+    os.execve(sys.executable, [sys.executable, str(engine), *(args[1:] if global_run else args)], env)
+
+
+if __name__ == "__main__":
+    main()

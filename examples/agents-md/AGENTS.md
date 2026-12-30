@@ -1,2 +1,0 @@
-Be concise.
-Be concise.
