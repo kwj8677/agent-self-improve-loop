@@ -4,10 +4,17 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: test (${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python: ['3.9', '3.12']
+        include:
+          # 3.9 builds are published up to ubuntu-24.04 only; 3.12 has ubuntu-26.04 builds.
+          - python: '3.9'
+            os: ubuntu-24.04
+          - python: '3.12'
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,3 +23,5 @@ jobs:
       - run: python3 -m compileall -q .
       - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - run: python3 -m unittest -v
+
+
